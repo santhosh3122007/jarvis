@@ -6,7 +6,7 @@ import type { MemoryService } from '../memory/memoryService.js';
 import { ObservabilityTracker } from '../observability/tracer.js';
 import type { ToolRegistry } from '../tools/registry.js';
 import type { ConfirmationManager } from './confirmations.js';
-import { AgentHarness } from './harness.js';
+import { AgentHarness, type InjectionScanResult } from './harness.js';
 import type { AgentPlanner } from './planner.js';
 import type { AgentTask, TaskStep } from './types.js';
 
@@ -349,7 +349,7 @@ export class AgentOrchestrator {
   private async executeRemainingSteps(
     task: AgentTask,
     traceId: string,
-    injectionScan = { flagged: false, risk: 'none' as const, reasons: [] as string[] },
+    injectionScan: InjectionScanResult = { flagged: false, risk: 'none', reasons: [] },
     requestId?: string
   ): Promise<void> {
     for (const step of task.steps) {
