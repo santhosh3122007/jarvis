@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment & secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local persistent data & backups
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.tmp
+
+# Android build outputs, local SDK config & signing keys
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+release/android/*.apk
+
+# Logs & OS / IDE files
+*.log
+.DS_Store
+.idea/
+*.iml
+.vscode/
+.aistudio/

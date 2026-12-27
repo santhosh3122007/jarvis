@@ -1,0 +1,6 @@
+{
+  "name": "Kira",
+  "description": "Local-first hybrid AI assistant with deterministic rules, TF-IDF intent classification, memory & notes management, voice input/output, and optional cloud LLM fallback.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

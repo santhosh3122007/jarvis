@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="jarvis_bg">#FF000000</color>
+    <color name="jarvis_surface">#FF0A0A0A</color>
+    <color name="jarvis_border">#FF1F1F1F</color>
+    <color name="jarvis_cyan">#FF00E5FF</color>
+    <color name="jarvis_text">#FFE6E6E6</color>
+    <color name="jarvis_muted">#FF6B6B6B</color>
+    <color name="jarvis_danger">#FFFF4D4D</color>
+</resources>

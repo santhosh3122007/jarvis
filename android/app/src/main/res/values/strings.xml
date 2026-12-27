@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kira</string>
+    <string name="accessibility_service_label">JARVIS Device Controller</string>
+    <string name="accessibility_service_description">Allows JARVIS to read supported visible UI nodes and perform explicitly confirmed actions such as typing a confirmed WhatsApp message. Disabled by default and never runs arbitrary shell commands or unconfirmed sends.</string>
+    <string name="notification_listener_label">JARVIS Notification Reader</string>
+    <string name="notif_channel_wakeword">Wake-Word Listening</string>
+    <string name="notif_channel_alerts">Reminders &amp; Assistant Alerts</string>
+    <string name="notif_channel_tasks">Agent Task Updates</string>
+</resources>
