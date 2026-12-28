@@ -297,6 +297,21 @@ export async function handleOnDeviceMessage(
   });
 
   if (ruleReply) {
+    if (ruleReply.action === 'create_note' && ruleReply.actionData?.text) {
+      try {
+        notesRepo.add(ruleReply.actionData.text);
+        return {
+          ...ruleReply,
+          text: `Note saved: ${ruleReply.actionData.text}`,
+        };
+      } catch {
+        return {
+          text: 'Failed to save note locally.',
+          source: 'rule',
+          intent: 'take_note',
+        };
+      }
+    }
     return ruleReply;
   }
 

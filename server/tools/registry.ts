@@ -84,13 +84,13 @@ export class ToolRegistry {
 
     const validArgs = parsed.data;
 
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const execPromise = tool.execute(validArgs, ctx);
       const timeoutPromise = new Promise<ToolResult>((_, reject) => {
-        const timer = setTimeout(() => {
+        timer = setTimeout(() => {
           reject(new Error(`TOOL_TIMEOUT:${tool.timeoutMs}`));
         }, tool.timeoutMs);
-        execPromise.finally(() => clearTimeout(timer));
       });
 
       const result = await Promise.race([execPromise, timeoutPromise]);
@@ -124,6 +124,8 @@ export class ToolRegistry {
         error: isTimeout ? 'TIMEOUT' : 'EXECUTION_ERROR',
         retryable: isTimeout,
       };
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
     }
   }
 }

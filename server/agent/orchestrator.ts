@@ -216,6 +216,74 @@ export class AgentOrchestrator {
       });
     }
 
+    // Fail closed for high-risk prompt injection before planning or tool execution.
+    if (injectionScan.risk === 'high') {
+      const now = new Date().toISOString();
+      const taskId = `task_${crypto.randomUUID()}`;
+      const blockedReason = this.harness.recordBlockedInjection({
+        traceId,
+        taskId,
+        principalId: input.principalId,
+        injectionScan,
+      });
+      const blockedTask: AgentTask = {
+        id: taskId,
+        principalId: input.principalId,
+        conversationId: input.conversationId,
+        deviceId: input.deviceId,
+        inputMessage: input.message,
+        status: 'failed',
+        intent: 'blocked_prompt_injection',
+        source: 'rule',
+        reply: blockedReason,
+        steps: [
+          {
+            id: 'step_1',
+            index: 0,
+            toolName: 'security_guard',
+            args: {},
+            reason: 'Fail-closed block for high-risk prompt injection before planning or tool execution.',
+            status: 'failed',
+            requiresConfirmation: false,
+            attempts: 0,
+            error: blockedReason,
+            updatedAt: now,
+          },
+        ],
+        createdAt: now,
+        updatedAt: now,
+      };
+      this.tasks.set(blockedTask.id, blockedTask);
+      this.traceByTask.set(blockedTask.id, traceId);
+      this.memory.repo.upsertTask(blockedTask);
+      this.memory.recordTurn(input.conversationId, 'user', input.message);
+      this.memory.recordTurn(input.conversationId, 'assistant', blockedTask.reply);
+      this.observability.recordTaskOutcome(blockedTask.status);
+      this.observability.recordSpan({
+        traceId,
+        kind: 'task',
+        name: blockedTask.intent,
+        taskId: blockedTask.id,
+        principalId: input.principalId,
+        durationMs: Date.now() - taskStartMs,
+        status: 'blocked',
+        attributes: {
+          status: blockedTask.status,
+          source: blockedTask.source,
+          stepCount: blockedTask.steps.length,
+          injectionRisk: injectionScan.risk,
+        },
+      });
+      this.memory.recordAudit({
+        event: 'agent.task',
+        principalId: input.principalId,
+        taskId: blockedTask.id,
+        outcome: 'denied',
+        detail: `intent=${blockedTask.intent} injection=${injectionScan.risk}`,
+      });
+      return blockedTask;
+    }
+
     const storedHistory =
       input.history && input.history.length > 0
         ? input.history

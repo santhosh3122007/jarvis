@@ -143,6 +143,39 @@ export class AgentHarness {
     return steps.slice(0, this.policy.maxStepsPerTask);
   }
 
+  public recordBlockedInjection(input: {
+    traceId: string;
+    taskId: string;
+    principalId: string;
+    injectionScan: InjectionScanResult;
+  }): string {
+    const triggers = input.injectionScan.reasons.join(', ') || 'unknown';
+    this.observability.recordHarnessEvent('tool_block');
+    this.observability.recordSpan({
+      traceId: input.traceId,
+      kind: 'harness_block',
+      name: 'prompt_injection_guard',
+      taskId: input.taskId,
+      principalId: input.principalId,
+      durationMs: 0,
+      status: 'blocked',
+      attributes: {
+        reason: 'PROMPT_INJECTION_BLOCK',
+        risk: input.injectionScan.risk,
+        triggers,
+      },
+    });
+    this.memory.recordAudit({
+      event: 'harness.injection_block',
+      principalId: input.principalId,
+      taskId: input.taskId,
+      toolName: 'security_guard',
+      outcome: 'denied',
+      detail: triggers,
+    });
+    return `Blocked request due to detected prompt injection (${triggers}).`;
+  }
+
   public authorizeStep(input: {
     traceId: string;
     task: AgentTask;

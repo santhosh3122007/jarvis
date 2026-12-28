@@ -87,6 +87,15 @@ export class AgentPlanner {
         },
       ];
     }
+    if (rule.action === 'create_note' && rule.actionData?.text) {
+      return [
+        {
+          toolName: 'create_note',
+          args: { text: rule.actionData.text },
+          reason: 'Save note requested by user.',
+        },
+      ];
+    }
     if (rule.action === 'create_reminder' && rule.actionData?.text && rule.actionData?.whenAt) {
       return [
         {

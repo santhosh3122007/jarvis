@@ -313,9 +313,12 @@ export async function applyDeterministicRules(
   if (noteMatch) {
     const noteText = raw.slice(raw.length - noteMatch[1].length).trim();
     if (noteText) {
-      await hooks.addNote(noteText);
       return {
-        text: `Note saved: ${noteText}`,
+        text: `Preparing to save note: ${noteText}`,
+        action: 'create_note',
+        actionData: {
+          text: noteText,
+        },
         source: 'rule',
         intent: 'take_note',
       };

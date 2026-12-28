@@ -78,7 +78,8 @@ export interface BrainReply {
     | 'recall_name'
     | 'start_timer'
     | 'cancel_timers'
-    | 'create_reminder';
+    | 'create_reminder'
+    | 'create_note';
   actionData?: Record<string, string>;
   source?: 'rule' | 'classifier' | 'llm' | 'backend' | 'fallback';
   intent?: string;
