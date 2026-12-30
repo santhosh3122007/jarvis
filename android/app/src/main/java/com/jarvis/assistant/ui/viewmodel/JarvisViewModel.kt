@@ -301,13 +301,13 @@ class JarvisViewModel(
         viewModelScope.launch {
             val savedTaskId = repo.cachedSnapshot().lastActiveTaskId
             val restoredTask = if (!savedTaskId.isNullOrBlank()) {
-                (repo.getTask(savedTaskId) as? ApiResult.Success)?.data
+                repo.getTask(savedTaskId).getOrNull()
             } else null
 
-            val pendingList = (repo.listPendingConfirmations() as? ApiResult.Success)?.data.orEmpty()
+            val pendingList = repo.listPendingConfirmations().getOrNull().orEmpty()
             val pendingUi = pendingList.firstOrNull()?.let { cfm ->
                 val task = restoredTask?.takeIf { it.id == cfm.taskId }
-                    ?: (repo.getTask(cfm.taskId) as? ApiResult.Success)?.data
+                    ?: repo.getTask(cfm.taskId).getOrNull()
                 val step = task?.steps?.firstOrNull { it.id == cfm.stepId }
                 if (step != null) {
                     PendingConfirmationUi(taskId = cfm.taskId, step = step, prompt = cfm.prompt)
@@ -498,9 +498,9 @@ class JarvisViewModel(
 
     fun loadDiagnostics() {
         viewModelScope.launch {
-            val tasks = (repo.listTasks() as? ApiResult.Success)?.data ?: _uiState.value.tasks
-            val tools = (repo.listTools() as? ApiResult.Success)?.data ?: _uiState.value.tools
-            val audit = (repo.listAudit(40) as? ApiResult.Success)?.data ?: _uiState.value.auditEntries
+            val tasks = repo.listTasks().getOrNull() ?: _uiState.value.tasks
+            val tools = repo.listTools().getOrNull() ?: _uiState.value.tools
+            val audit = repo.listAudit(40).getOrNull() ?: _uiState.value.auditEntries
             _uiState.update {
                 it.copy(
                     tasks = tasks,

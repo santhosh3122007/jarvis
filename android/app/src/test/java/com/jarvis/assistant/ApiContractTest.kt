@@ -46,7 +46,7 @@ class ApiContractTest {
         assertEquals("/api/health", req.path)
         assertEquals(null, req.getHeader("Authorization"))
         assertTrue(res is ApiResult.Success)
-        assertEquals(20, (res as ApiResult.Success).data.toolsCount)
+        assertEquals(20, res.getOrNull()?.toolsCount)
     }
 
     @Test
@@ -65,7 +65,7 @@ class ApiContractTest {
         assertEquals("idem-12345678", req.getHeader("Idempotency-Key"))
         assertNotNull(req.getHeader("X-Request-Id"))
         assertTrue(res is ApiResult.Success)
-        assertEquals("task_1", (res as ApiResult.Success).data.task.id)
+        assertEquals("task_1", res.getOrNull()?.task?.id)
     }
 
     @Test

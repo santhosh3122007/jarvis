@@ -220,8 +220,8 @@ class EndToEndScenarioTest {
         // Step 1
         val created = api.createAgentTask(
             AgentTaskCreateRequestDto(message = "open WhatsApp and text Amma saying Good morning")
-        ) as ApiResult.Success
-        val afterStep1 = bridge.processTask(created.data.task)
+        ).getOrNull()!!
+        val afterStep1 = bridge.processTask(created.task)
         assertNotNull(afterStep1.awaitingConfirmationStep)
         assertEquals("cfm_wa_1", afterStep1.awaitingConfirmationStep?.confirmationId)
         assertFalse(waAdapter.clicked) // Must NOT have clicked send before user confirmation
@@ -230,8 +230,8 @@ class EndToEndScenarioTest {
         val approved = api.respondConfirmation(
             "cfm_wa_1",
             ConfirmationDecisionRequestDto(approved = true, idempotencyKey = "cfm-e2e-12345678"),
-        ) as ApiResult.Success
-        val afterStep2 = bridge.processTask(approved.data.task, confirmedStepIds = setOf("step_2"))
+        ).getOrNull()!!
+        val afterStep2 = bridge.processTask(approved.task, confirmedStepIds = setOf("step_2"))
         assertTrue(waAdapter.clicked)
         assertEquals("completed", afterStep2.task?.status)
         assertEquals(2, reportedResults.size)
@@ -320,7 +320,7 @@ class EndToEndScenarioTest {
         )
         val pending = api.listPendingConfirmations()
         assertTrue(pending is ApiResult.Success)
-        val list = (pending as ApiResult.Success).data.confirmations
+        val list = pending.getOrNull()?.confirmations.orEmpty()
         assertEquals(1, list.size)
         assertEquals("cfm_restart_1", list[0].id)
         assertEquals("send_sms", list[0].toolName)

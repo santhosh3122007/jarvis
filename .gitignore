@@ -13,7 +13,7 @@ build/
 *.key
 
 # Local persistent data & backups
-data/
+/data/
 *.db
 *.sqlite
 *.sqlite3
