@@ -49,7 +49,8 @@ class DeviceController(
         toolName: String,
         args: JsonObject,
         userConfirmed: Boolean,
-    ): LocalToolExecutionResult = when (toolName) {
+    ): LocalToolExecutionResult {
+        return when (toolName) {
         "open_app" -> {
             val app = args.stringArg("app").orEmpty()
             val (ok, msg) = intentController.openApp(app)
@@ -236,6 +237,7 @@ class DeviceController(
             summary = "Tool \"$toolName\" is not permitted on this Android device.",
             error = "TOOL_NOT_ALLOWED",
         )
+        }
     }
 
     private fun resolvePhoneOrRaw(contact: String): String? {

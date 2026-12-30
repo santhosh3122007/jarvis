@@ -54,12 +54,13 @@ class NetworkMonitor(context: Context) {
     }
 
     fun start() {
-        if (registered || cm == null) return
+        val manager = cm ?: return
+        if (registered) return
         val req = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
         runCatching {
-            cm.registerNetworkCallback(req, callback)
+            manager.registerNetworkCallback(req, callback)
             registered = true
         }.onFailure { err ->
             SafeLogger.warn("NetworkMonitor", "Could not register NetworkCallback: ${err::class.simpleName}")
@@ -67,20 +68,23 @@ class NetworkMonitor(context: Context) {
     }
 
     fun stop() {
-        if (!registered || cm == null) return
-        runCatching { cm.unregisterNetworkCallback(callback) }
+        val manager = cm ?: return
+        if (!registered) return
+        runCatching { manager.unregisterNetworkCallback(callback) }
         registered = false
     }
 
     private fun checkCurrentlyOnline(): Boolean {
-        val network = cm?.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
+        val manager = cm ?: return false
+        val network = manager.activeNetwork ?: return false
+        val caps = manager.getNetworkCapabilities(network) ?: return false
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     private fun currentTransport(): String {
-        val network = cm?.activeNetwork ?: return "offline"
-        val caps = cm.getNetworkCapabilities(network) ?: return "offline"
+        val manager = cm ?: return "offline"
+        val network = manager.activeNetwork ?: return "offline"
+        val caps = manager.getNetworkCapabilities(network) ?: return "offline"
         return when {
             caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
             caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
